@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Leitor offline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Leitor">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#f5f7f8;--panel:#fff;--ink:#18222b;--muted:#5d6b77;--line:#d9e0e5;--accent:#0f6e74;--accent-soft:#dcefef;--yes:#1e7a46;--yes-soft:#e0f2e7;--no:#b3261e;--no-soft:#fbe4e2;--maybe:#8a5c00;--maybe-soft:#fbf0d5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1519;--panel:#172027;--ink:#e3eaef;--muted:#9aa9b4;--line:#2b3841;--accent:#4fb7bd;--accent-soft:#163437;--yes:#5cc58a;--yes-soft:#173325;--no:#f08a82;--no-soft:#3a1d1b;--maybe:#e0b24f;--maybe-soft:#352a12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1519;--panel:#172027;--ink:#e3eaef;--muted:#9aa9b4;--line:#2b3841;--accent:#4fb7bd;--accent-soft:#163437;--yes:#5cc58a;--yes-soft:#173325;--no:#f08a82;--no-soft:#3a1d1b;--maybe:#e0b24f;--maybe-soft:#352a12;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 110px;display:grid;gap:14px}
+h1{font:600 1.55rem/1.15 Georgia,serif;margin:0}h2{font:600 1.2rem/1.3 Georgia,serif;margin:0;overflow-wrap:anywhere}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px;min-width:0}
+.panel{gap:8px;font-size:.92rem}.panel b{font-weight:650}
+.ready{background:var(--yes-soft);border-color:var(--yes)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;font-weight:650}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 2px;font-size:.82rem;font-weight:650;line-height:1.25;min-width:0}
+.tabs button span{display:block;color:var(--muted);font-weight:500;font-size:.76rem;font-variant-numeric:tabular-nums}
+.tabs button[aria-selected=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.muted{color:var(--muted);font-size:.88rem}.id{color:var(--muted);font-size:.82rem}
+p{margin:0;overflow-wrap:anywhere}
+.ai{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.92rem}
+.ops{display:grid;gap:8px}.ops.two{grid-template-columns:1fr 1fr}
+.op{border:1px solid var(--line);background:transparent;border-radius:8px;padding:10px 12px;text-align:left;font-weight:600}
+.op small{display:block;font-weight:500;color:var(--muted)}
+.op.ok{border-color:var(--yes);color:var(--yes)}
+.op[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.op.ok[aria-pressed=true]{background:var(--yes-soft);border-color:var(--yes);box-shadow:inset 0 0 0 1px var(--yes)}
+textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;min-height:64px;resize:vertical}
+label{display:grid;gap:4px;font-weight:600;font-size:.92rem}label textarea{font-weight:400}
+.doc{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:8px 14px;font-weight:650;text-align:left}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-size:.88rem;width:100%}td{border-top:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top}td:first-child{color:var(--muted);width:45%}td{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.foot div{max-width:728px;margin:0 auto;display:flex;gap:8px}.foot .btn{flex:1}.foot .pri{flex:2}
+summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
+.list{list-style:none;margin:0;padding:0;max-height:55vh;overflow:auto}
+.list button{width:100%;display:flex;gap:8px;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px}
+.list button[aria-current=true]{background:var(--accent-soft)}
+.chip{font-size:.75rem;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap}.chip.on{background:var(--yes-soft);color:var(--yes)}
+.view{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+.vh{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}.vh .btn{min-width:44px;padding:6px 10px}
+.pgs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.pgs div{contain:strict;margin:0 auto 8px;background:#fff}.pgs img{display:block;width:100%;height:100%}
+ol{margin:0;padding-left:1.3em;display:grid;gap:8px}</style></head><body>
+<div class="wrap">
+<header><h1 id="ti">Leitor offline</h1><p class="muted" id="su"></p></header>
+<section class="card" id="inst" hidden><h2>Instale primeiro</h2><ol><li>No Safari, toque em Compartilhar.</li><li>Toque em Adicionar à Tela de Início.</li><li>Feche o Safari e abra pelo ícone Leitor.</li></ol><p class="muted">O arquivo só deve ser carregado depois, dentro do app aberto pelo ícone.</p><button class="btn" id="here">Usar aqui mesmo</button></section>
+<section class="card" id="load" hidden><h2>Carregue o arquivo</h2><p>Escolha o arquivo que você salvou no app Arquivos. Só é preciso fazer isso uma vez.</p><button class="btn pri" id="pick">Escolher arquivo</button></section>
+<input type="file" id="file" hidden>
+<section class="panel" id="st" aria-live="polite"></section>
+<div id="main" hidden style="display:grid;gap:14px">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div><div class="bar"><i id="fill"></i></div><p class="muted" id="cnt"></p></div>
+<section class="card" id="card"></section>
+<details class="panel" id="lst"><summary>Ver a lista desta aba</summary><ul class="list" id="list"></ul></details>
+<section class="panel"><b>Enviar respostas</b><p class="muted">Copie e cole na conversa com o Claude quando tiver internet. As respostas continuam aqui.</p><div class="row"><button class="btn pri" id="cp">Copiar respostas</button><button class="btn" id="sh" hidden>Compartilhar</button></div><textarea id="cpt" readonly aria-label="Respostas em texto" rows="5" hidden></textarea></section>
+<details class="panel"><summary>Trocar o arquivo</summary><p class="muted">As respostas já dadas são mantidas se o conteúdo for o mesmo.</p><button class="btn" id="pick2">Escolher outro arquivo</button></details>
+</div></div>
+<div class="foot" id="foot" hidden><div><button class="btn" id="prev">Anterior</button><button class="btn pri" id="next">Próximo pendente</button></div></div>
+<div class="view" id="view" hidden role="dialog" aria-label="Artigo"><div class="vh"><button class="btn" id="vx">Voltar</button><b id="vt"></b><button class="btn" id="zm" aria-label="Diminuir">−</button><button class="btn" id="zp" aria-label="Aumentar">+</button></div><div class="pgs" id="pgs" tabindex="0"></div></div>
+<script src="app.js"></script></body></html>
